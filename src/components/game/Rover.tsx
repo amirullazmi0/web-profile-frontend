@@ -4,10 +4,11 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useKeyboardControls } from '@react-three/drei';
 import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
-import { Quaternion, Vector3, type Group } from 'three';
+import { Quaternion, Vector3, type Mesh } from 'three';
 import { buildingPositions, districts } from '@/data/projects';
 import { HQ_SLUG, gameRuntime, useGameStore } from '@/stores/game.store';
 import Avatar3D from './Avatar3D';
+import { HoverCarModel } from './HoverCar';
 
 export type Controls = 'forward' | 'back' | 'left' | 'right' | 'brake' | 'reset';
 
@@ -31,8 +32,8 @@ const camLook = new Vector3();
 
 export default function Rover() {
     const body = useRef<RapierRigidBody>(null);
-    const wheels = useRef<Group>(null);
     const speed = useRef(0);
+    const flames = useRef<(Mesh | null)[]>([]);
     const heading = useRef(Math.PI);
     const [, getKeys] = useKeyboardControls<Controls>();
 
@@ -71,6 +72,15 @@ export default function Rover() {
         const turnFactor = Math.min(1, Math.abs(speed.current) / 4) * Math.sign(speed.current);
         heading.current += steer * TURN_RATE * dt * turnFactor;
 
+        // Afterburner flames grow with forward speed and flicker.
+        const boost = Math.max(0, speed.current / MAX_SPEED);
+        flames.current.forEach((fl, i) => {
+            if (!fl) return;
+            fl.visible = boost > 0.05;
+            const flicker = 0.85 + Math.sin(state.clock.elapsedTime * 40 + i * 2) * 0.15;
+            fl.scale.set(1, 0.4 + boost * 2.6 * flicker, 1);
+        });
+
         const h = heading.current;
         const vel = rb.linvel();
         rb.setLinvel({ x: Math.sin(h) * speed.current, y: vel.y, z: Math.cos(h) * speed.current }, true);
@@ -85,11 +95,6 @@ export default function Rover() {
         gameRuntime.rover.z = p.z;
         gameRuntime.rover.heading = h;
 
-        if (wheels.current) {
-            wheels.current.children.forEach((w) => {
-                w.rotation.x += speed.current * dt * 1.5;
-            });
-        }
 
         // Proximity to buildings and districts.
         let nearest: string | null = null;
@@ -116,9 +121,18 @@ export default function Rover() {
         if (district !== store.activeDistrict) store.setActiveDistrict(district);
 
         // Chase camera.
-        const camDist = 13;
-        camTarget.set(p.x - Math.sin(h) * camDist, p.y + 7.5, p.z - Math.cos(h) * camDist);
+        // Chase camera, offset by the free-look the player drags in.
+        const cam = gameRuntime.camera;
+        const camDist = 13 * cam.zoom;
+        const ch = h + cam.yaw;
+        const lift = 7.5 * cam.zoom + cam.pitch * 10;
+        camTarget.set(p.x - Math.sin(ch) * camDist, p.y + Math.max(2, lift), p.z - Math.cos(ch) * camDist);
         state.camera.position.lerp(camTarget, 1 - Math.exp(-4 * dt));
+        if (gameRuntime.shake > 0) {
+            const k = gameRuntime.shake;
+            state.camera.position.x += (Math.random() - 0.5) * k;
+            state.camera.position.y += (Math.random() - 0.5) * k;
+        }
         camLook.set(p.x + Math.sin(h) * 4, p.y + 1, p.z + Math.cos(h) * 4);
         state.camera.lookAt(camLook);
     });
@@ -133,50 +147,33 @@ export default function Rover() {
             canSleep={false}
         >
             <CuboidCollider args={[1.1, 0.6, 1.7]} position={[0, 0.6, 0]} />
-            <group>
-                {/* Body */}
-                <mesh position={[0, 0.8, 0]} castShadow>
-                    <boxGeometry args={[2, 0.7, 3.2]} />
-                    <meshStandardMaterial color="#ef4444" flatShading />
-                </mesh>
-                {/* Driver: me */}
-                <Avatar3D position={[0, 0.75, -0.35]} scale={0.5} idle={false} />
-                {/* Windshield */}
-                <mesh position={[0, 1.4, 0.52]}>
-                    <boxGeometry args={[1.4, 0.45, 0.05]} />
-                    <meshStandardMaterial color="#0ea5e9" emissive="#0ea5e9" emissiveIntensity={0.3} />
-                </mesh>
-                {/* Antenna */}
-                <mesh position={[0.6, 2, -0.8]}>
-                    <cylinderGeometry args={[0.03, 0.03, 1]} />
-                    <meshStandardMaterial color="#111827" />
-                </mesh>
-                <mesh position={[0.6, 2.55, -0.8]}>
-                    <sphereGeometry args={[0.1]} />
-                    <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={2} />
-                </mesh>
-                {/* Headlights */}
-                {[-0.6, 0.6].map((x) => (
-                    <mesh key={x} position={[x, 0.85, 1.62]}>
-                        <boxGeometry args={[0.35, 0.2, 0.05]} />
-                        <meshStandardMaterial color="#fef9c3" emissive="#fef08a" emissiveIntensity={1.5} />
+            <HoverCarModel color="#e11d48" glow="#22d3ee">
+                {/* Afterburner flames out of both thrusters */}
+                {[-0.55, 0.55].map((x, i) => (
+                    <mesh
+                        key={x}
+                        ref={(el) => {
+                            flames.current[i] = el;
+                        }}
+                        position={[x, -0.05, -1.85]}
+                        visible={false}
+                    >
+                        {/* Cone pointing backwards; the pivot sits at the nozzle */}
+                        <group rotation={[-Math.PI / 2, 0, 0]}>
+                            <mesh position={[0, 0.5, 0]}>
+                                <coneGeometry args={[0.2, 1, 10, 1, true]} />
+                                <meshBasicMaterial color="#fb923c" transparent opacity={0.9} toneMapped={false} depthWrite={false} />
+                            </mesh>
+                            <mesh position={[0, 0.3, 0]}>
+                                <coneGeometry args={[0.11, 0.6, 8, 1, true]} />
+                                <meshBasicMaterial color="#fef08a" toneMapped={false} depthWrite={false} />
+                            </mesh>
+                        </group>
                     </mesh>
                 ))}
-                {/* Wheels */}
-                <group ref={wheels}>
-                    {[
-                        [-1.05, 0.45, 1.05],
-                        [1.05, 0.45, 1.05],
-                        [-1.05, 0.45, -1.05],
-                        [1.05, 0.45, -1.05],
-                    ].map((pos, i) => (
-                        <mesh key={i} position={pos as [number, number, number]} rotation={[0, 0, Math.PI / 2]} castShadow>
-                            <cylinderGeometry args={[0.45, 0.45, 0.35, 10]} />
-                            <meshStandardMaterial color="#1f2937" flatShading />
-                        </mesh>
-                    ))}
-                </group>
-            </group>
+                {/* Driver: me */}
+                <Avatar3D position={[0, 0.2, -0.25]} scale={0.4} idle={false} />
+            </HoverCarModel>
         </RigidBody>
     );
 }

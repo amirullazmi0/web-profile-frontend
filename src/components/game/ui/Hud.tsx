@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutGrid, LogIn } from 'lucide-react';
+import { LayoutGrid, LogIn, MessageCircle } from 'lucide-react';
 import ThemeToggle from '@/components/custom/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { districtOf, projects } from '@/data/projects';
@@ -28,7 +28,18 @@ export default function Hud() {
     // E / Enter opens the building the rover is parked next to.
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            const st = useGameStore.getState();
+            if (st.askOpen) return;
+            if (e.code === 'KeyQ') {
+                st.setAsk(true);
+                return;
+            }
             if (e.code !== 'KeyE' && e.code !== 'Enter') return;
+            // At HQ, E starts a conversation instead of opening the panel.
+            if (st.nearbySlug === HQ_SLUG && !st.selectedSlug) {
+                st.setAsk(true);
+                return;
+            }
             const { nearbySlug: near, selectedSlug: sel } = useGameStore.getState();
             if (near && !sel) select(near);
         };
@@ -91,7 +102,7 @@ export default function Hud() {
                         <TouchControls />
                     ) : (
                         <div className="rounded-lg bg-slate-900/60 px-3 py-2 text-[11px] leading-5 opacity-80 backdrop-blur">
-                            <b>WASD / ←↑↓→</b> drive · <b>Space</b> brake · <b>E</b> open · <b>R</b> reset
+                            <b>WASD / ←↑↓→</b> drive · <b>Space</b> brake · <b>E</b> open · <b>Q</b> ask me · <b>drag</b> look · <b>R</b> reset
                         </div>
                     )}
                 </div>
@@ -103,15 +114,26 @@ export default function Hud() {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 10 }}
-                            onClick={() => select(nearbySlug)}
+                            onClick={() => (nearbySlug === HQ_SLUG ? useGameStore.getState().setAsk(true) : select(nearbySlug))}
                             className="pointer-events-auto absolute bottom-6 left-1/2 max-w-[70vw] -translate-x-1/2 truncate rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-xl"
                         >
-                            {isMobile ? 'Tap' : 'Press E'} to open · {nameOf(nearbySlug)}
+                            {isMobile ? 'Tap' : 'Press E'} to {nearbySlug === HQ_SLUG ? 'talk' : 'open'} · {nameOf(nearbySlug)}
                         </motion.button>
                     )}
                 </AnimatePresence>
 
-                <div className="pointer-events-auto">
+                <div className="pointer-events-auto flex flex-col items-end gap-3">
+                    {/* Fixed talk button; Q does the same */}
+                    <button
+                        type="button"
+                        onClick={() => useGameStore.getState().setAsk(true)}
+                        className="flex items-center gap-2 rounded-full border-2 border-cyan-300 bg-slate-950/85 py-2 pr-2 pl-4 text-sm font-bold text-cyan-100 shadow-[0_0_24px_rgba(34,211,238,0.45)] backdrop-blur transition hover:scale-105 hover:bg-cyan-300 hover:text-slate-950"
+                        aria-label="Ask me a question"
+                    >
+                        <MessageCircle className="h-4 w-4" />
+                        Ask me
+                        <kbd className="rounded-md border border-current px-1.5 py-0.5 font-mono text-[11px]">Q</kbd>
+                    </button>
                     <Minimap />
                 </div>
             </div>

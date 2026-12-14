@@ -1,12 +1,18 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { AdaptiveDpr, KeyboardControls, PerformanceMonitor, Sky, Stars } from '@react-three/drei';
+import { KeyboardControls, PerformanceMonitor } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import World from './World';
 import Rover, { type Controls } from './Rover';
 import Buildings from './Buildings';
+import { Effects, FeaturedSparkles, Sea } from './Atmosphere';
+import SpaceSky from './SpaceSky';
+import { Traffic } from './HoverCar';
+import CameraDrag from './CameraDrag';
+import { Aliens, Skyline, Ufo } from './Decor';
+import KaijuFight from './KaijuFight';
 import { useGameStore } from '@/stores/game.store';
 
 const keyMap: { name: Controls; keys: string[] }[] = [
@@ -18,37 +24,54 @@ const keyMap: { name: Controls; keys: string[] }[] = [
     { name: 'reset', keys: ['KeyR'] },
 ];
 
-export default function Scene({ night }: { night: boolean }) {
+export default function Scene({ night: _themeNight }: { night: boolean }) {
+    // The city is always at night under a cosmic sky; the theme only styles the UI.
+    void _themeNight;
+    const night = true;
     const lowQuality = useGameStore((s) => s.lowQuality);
     const setLowQuality = useGameStore((s) => s.setLowQuality);
+    // The measured frame rate drives the pixel ratio through the dpr prop (not setDpr),
+    // because the Canvas re-applies that prop on every re-render.
+    const [dpr, setDpr] = useState<number | [number, number]>([1, 1.5]);
 
     return (
         <KeyboardControls map={keyMap}>
             <Canvas
-                shadows={!lowQuality}
-                dpr={[1, 1.75]}
+                shadows={lowQuality ? false : 'percentage'}
+                dpr={dpr}
                 camera={{ position: [0, 14, 34], fov: 55, near: 0.5, far: 900 }}
-                gl={{ antialias: true, powerPreference: 'high-performance' }}
+                flat
+                style={{ touchAction: 'none' }}
+                gl={{ antialias: false, powerPreference: 'high-performance' }}
             >
-                <PerformanceMonitor onDecline={() => setLowQuality(true)} />
-                <AdaptiveDpr pixelated />
+                <PerformanceMonitor
+                    flipflops={3}
+                    onDecline={() => {
+                        setDpr(1);
+                        setLowQuality(true);
+                    }}
+                    onIncline={() => setDpr([1, 1.5])}
+                    onFallback={() => {
+                        setDpr(1);
+                        setLowQuality(true);
+                    }}
+                />
 
-                <color attach="background" args={[night ? '#050816' : '#bfe3ff']} />
-                <fog attach="fog" args={[night ? '#050816' : '#bfe3ff', 90, 260]} />
-                {night ? (
-                    <Stars radius={300} depth={60} count={3000} factor={6} fade speed={0.5} />
-                ) : (
-                    <Sky sunPosition={[80, 60, 40]} turbidity={6} rayleigh={1.2} />
-                )}
+                <color attach="background" args={['#060a1c']} />
+                <fog attach="fog" args={['#0a1030', 140, 420]} />
+                <SpaceSky />
+                <CameraDrag />
 
-                <ambientLight intensity={night ? 0.35 : 0.65} />
-                <hemisphereLight args={[night ? '#6366f1' : '#ffffff', night ? '#0f172a' : '#5a8f4e', night ? 0.4 : 0.6]} />
+                <ambientLight intensity={0.55} color="#c7d2fe" />
+                <hemisphereLight args={['#818cf8', '#0f172a', 0.7]} />
                 <directionalLight
-                    position={[60, 80, 40]}
-                    intensity={night ? 0.4 : 1.6}
-                    color={night ? '#a5b4fc' : '#fff7e6'}
+                    position={[90, 70, -110]}
+                    intensity={1.1}
+                    color="#dbe4ff"
                     castShadow={!lowQuality}
-                    shadow-mapSize={[2048, 2048]}
+                    shadow-mapSize={[1024, 1024]}
+                    shadow-bias={-0.0004}
+                    shadow-normalBias={0.04}
                     shadow-camera-left={-90}
                     shadow-camera-right={90}
                     shadow-camera-top={90}
@@ -56,13 +79,23 @@ export default function Scene({ night }: { night: boolean }) {
                     shadow-camera-far={250}
                 />
 
+                <Sea night={night} />
+
                 <Suspense fallback={null}>
                     <Physics gravity={[0, -20, 0]}>
                         <World night={night} />
                         <Buildings night={night} />
                         <Rover />
+                        <Skyline />
                     </Physics>
+                    <FeaturedSparkles night={night} />
+                    <Traffic />
+                    <Aliens />
+                    <Ufo />
+                    <KaijuFight />
                 </Suspense>
+
+                {!lowQuality && <Effects night={night} />}
             </Canvas>
         </KeyboardControls>
     );
