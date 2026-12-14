@@ -12,10 +12,13 @@ export interface GameState {
     selectedSlug: string | null;
     activeDistrict: DistrictId | null;
     lowQuality: boolean;
+    /** The "talk to me" question dialog is open. */
+    askOpen: boolean;
     /** Pending teleport target (x, z), consumed by the rover. */
     teleportTo: [number, number] | null;
 
     start: () => void;
+    setAsk: (open: boolean) => void;
     setNearby: (slug: string | null) => void;
     select: (slug: string | null) => void;
     setActiveDistrict: (id: DistrictId | null) => void;
@@ -29,9 +32,11 @@ export const useGameStore = create<GameState>()((set) => ({
     selectedSlug: null,
     activeDistrict: null,
     lowQuality: false,
+    askOpen: false,
     teleportTo: null,
 
     start: () => set({ started: true }),
+    setAsk: (open) => set({ askOpen: open }),
     setNearby: (slug) => set({ nearbySlug: slug }),
     select: (slug) => set({ selectedSlug: slug }),
     setActiveDistrict: (id) => set({ activeDistrict: id }),
@@ -46,4 +51,8 @@ export const useGameStore = create<GameState>()((set) => ({
 export const gameRuntime = {
     rover: { x: 0, z: 8, heading: Math.PI },
     joystick: { x: 0, y: 0 },
+    /** Free-look offsets set by dragging the view: yaw/pitch in radians, zoom as a distance factor. */
+    camera: { yaw: 0, pitch: 0, zoom: 1 },
+    /** Camera shake strength, written by the monster fight, read by the chase camera. */
+    shake: 0,
 };

@@ -16,7 +16,7 @@ const email = profile.contact.find((c) => c.label === 'Email')?.href ?? profile.
 
 /** Two-letter tile for each skill, standing in for brand icons. */
 function abbr(s: string) {
-    const known: Record<string, string> = { TypeScript: 'TS', 'Next.js': 'NX', 'React Native': 'RN', PostgreSQL: 'PG', RabbitMQ: 'MQ', ArcGIS: 'GIS', NestJS: 'NE' };
+    const known: Record<string, string> = { 'Backend systems': 'API', 'Product frontends': 'UI', 'Data & AI': 'AI', 'IoT & telematics': 'IoT', 'DevOps & delivery': 'OPS', Consulting: 'PRO' };
     return known[s] ?? s.slice(0, 2).toUpperCase();
 }
 
@@ -87,7 +87,7 @@ export default function ProjectsPage() {
                             />
                             <pre className="brut absolute -right-6 -bottom-10 bg-grape p-3 text-[11px] leading-relaxed text-white sm:-right-16 sm:text-xs">
                                 <span className="text-lime">&gt; const</span> developer = {'{'}
-                                {'\n'}  stack: <span className="text-lime">&apos;Go · NestJS · Next.js&apos;</span>,
+                                {'\n'}  stack: <span className="text-lime">&apos;any language&apos;</span>,
                                 {'\n'}  at: <span className="text-lime">&apos;Faztrack Consulting&apos;</span>,
                                 {'\n'}  builds: <span className="text-lime">&apos;depots, bots, IoT&apos;</span>,
                                 {'\n'}{'}'}

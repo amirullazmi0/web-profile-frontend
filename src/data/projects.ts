@@ -186,6 +186,7 @@ export const projects: Project[] = [
         repos: [{ name: 'andalalin-detector-be' }, { name: 'andalalin-detector-frontend', private: true }],
         year: 2026,
         commits: 109,
+        logo: '/logos/luma.svg',
         featured: true,
         shots: [
             { src: '/shots/app-luma-dashboard.webp', caption: 'Dashboard: detections, quota, recent jobs (demo data)' },
@@ -222,6 +223,7 @@ export const projects: Project[] = [
         repos: [{ name: 'leakage_intelligence' }],
         year: 2026,
         commits: 2,
+        logo: '/logos/leakage.svg',
         shots: [
             { src: '/shots/illus-leakage.webp', caption: 'Illustration: WhatsApp report to daily recap' },
         ],
@@ -239,6 +241,7 @@ export const projects: Project[] = [
         repos: [{ name: 'orbie_bot', owner: 'ZenikaRuangKreasi', private: true }],
         year: 2025,
         commits: 78,
+        logo: '/logos/orbie.svg',
         shots: [
             { src: '/shots/illus-orbie.webp', caption: 'Illustration: service architecture' },
         ],
@@ -254,6 +257,7 @@ export const projects: Project[] = [
         repos: [{ name: 'toolbox-whatsapp', private: true }],
         year: 2026,
         commits: 22,
+        logo: '/logos/toolbox.svg',
         shots: [
             { src: '/shots/illus-toolbox.webp', caption: 'Illustration: collector to MCP pipeline' },
         ],
@@ -271,6 +275,7 @@ export const projects: Project[] = [
         ],
         year: 2026,
         commits: 20,
+        logo: '/logos/ai-tooling.svg',
         shots: [
             { src: '/shots/illus-tooling.webp', caption: 'Illustration: scaffolding a full-stack project' },
         ],
@@ -309,6 +314,7 @@ export const projects: Project[] = [
         repos: [{ name: 'NFT-generate-metadata' }],
         year: 2023,
         commits: 5,
+        logo: '/logos/nft.svg',
         shots: [
             { src: '/shots/nft-collection.webp', caption: 'Generated collection' },
             { src: '/shots/nft/nft-1.webp', caption: 'Edition: Afro Cut, Elon shade, Black Hoodie' },
@@ -385,6 +391,7 @@ export const projects: Project[] = [
         ],
         year: 2026,
         commits: 30,
+        logo: '/logos/vms.svg',
         shots: [
             { src: '/shots/app-vms-map.webp', caption: 'Live fleet map (demo data)' },
             { src: '/shots/app-vms-vessels.webp', caption: 'Vessel registry (demo data)' },
@@ -409,6 +416,7 @@ export const projects: Project[] = [
         repos: [],
         year: 2025,
         commits: 0,
+        logo: '/logos/amani.svg',
         featured: true,
         shots: [
             { src: '/shots/illus-amani.webp', caption: 'Illustration: admin hub over 8+ apps' },
@@ -428,6 +436,7 @@ export const projects: Project[] = [
         ],
         year: 2026,
         commits: 358,
+        logo: '/logos/kratify.svg',
         featured: true,
         shots: [
             { src: '/shots/app-kratify-catalog.webp', caption: 'Catalog with discounts and wishlist (demo data)' },
@@ -483,6 +492,7 @@ export const projects: Project[] = [
         ],
         year: 2025,
         commits: 68,
+        logo: '/logos/warungku.svg',
         shots: [
             { src: '/shots/app-warung-store.webp', caption: 'Store inventory: stock, price, actions (demo data)' },
         ],
@@ -514,6 +524,7 @@ export const projects: Project[] = [
         repos: [{ name: 'golang-be-template' }],
         year: 2026,
         commits: 11,
+        logo: '/logos/golang-template.svg',
         featured: true,
         shots: [
             { src: '/shots/illus-golang.webp', caption: 'Illustration: project layout and dev server' },
